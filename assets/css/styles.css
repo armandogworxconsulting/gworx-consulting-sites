@@ -594,6 +594,82 @@ a { color: inherit; }
   border-top: 1px solid var(--border);
 }
 
+
+/* ---------- What we do ---------- */
+
+.intro-grid { display: grid; gap: clamp(2rem, 5vw, 4rem); }
+@media (min-width: 900px) {
+  .intro-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+}
+
+/* The section heading is set as a small label, so it needs the ink colour
+   rather than the gold the other eyebrows use. */
+.eyebrow--ink { color: var(--text); }
+
+.intro-grid__statement {
+  max-width: 46ch;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--text);
+}
+.intro-grid__detail {
+  margin-top: 16px;
+  max-width: 52ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.intro-grid__aside-title {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.intro-grid__list { margin-top: 18px; display: grid; gap: 14px; }
+.intro-grid__list li {
+  display: grid;
+  grid-template-columns: 7px 1fr;
+  gap: 14px;
+  align-items: start;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.intro-grid__list li::before {
+  content: "";
+  margin-top: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ---------- Client testimonial ---------- */
+
+.quote-band { background: var(--surface-quote); }
+
+.quote {
+  max-width: 740px;
+  margin-inline: auto;
+  text-align: center;
+}
+.quote::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin: 0 auto 28px;
+  background: var(--accent);
+}
+.quote__text p {
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.0625rem);
+  line-height: 1.65;
+  color: var(--text);
+}
+.quote__cite { margin-top: 24px; display: grid; gap: 4px; }
+.quote__name { font-size: 14px; font-weight: 700; color: var(--text); }
+.quote__org { font-size: 13px; color: var(--text-2); }
+
 /* ---------- Hourly rates ---------- */
 
 .rates {
