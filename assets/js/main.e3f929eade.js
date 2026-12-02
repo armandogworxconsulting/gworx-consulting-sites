@@ -177,3 +177,39 @@
     }
   });
 })();
+
+/* Flip cards in "What we do".
+
+   Without this the two faces just stack, so the back copy is readable and
+   indexable; the script turns them into a flip and only then reveals the
+   toggle, so there is never a control that does nothing. */
+(function () {
+  "use strict";
+
+  var cards = document.querySelectorAll(".flip-card");
+  if (!cards.length) { return; }
+
+  Array.prototype.forEach.call(cards, function (card) {
+    var toggle = card.querySelector(".flip-card__toggle");
+    var front = card.querySelector(".flip-card__face--front");
+    var back = card.querySelector(".flip-card__face--back");
+    if (!toggle || !front || !back) { return; }
+
+    /* backface-visibility hides a face visually but leaves it in the
+       accessibility tree and in the tab order, so hide it properly too. */
+    function show(flipped) {
+      card.classList.toggle("is-flipped", flipped);
+      toggle.setAttribute("aria-pressed", String(flipped));
+      front.inert = flipped;
+      front.setAttribute("aria-hidden", String(flipped));
+      back.inert = !flipped;
+      back.setAttribute("aria-hidden", String(!flipped));
+    }
+
+    show(false);
+    toggle.hidden = false;
+    toggle.addEventListener("click", function () {
+      show(toggle.getAttribute("aria-pressed") !== "true");
+    });
+  });
+})();
