@@ -89,6 +89,21 @@ cache and security headers.
 `not_found_handling: "404-page"` serves `404.html` with a real 404 status
 instead of falling back to `index.html`, which would be a soft 404.
 
+### Why the hashed assets are not `immutable`
+
+`_headers` caches CSS and JS for a year but deliberately omits `immutable`.
+
+Cloudflare applies `_headers` rules **by path, to 404 responses as well as
+200s**. A request for a hashed asset in the gap between the HTML going live
+and the asset propagating returns the 404 page as `text/html`, and the browser
+caches that. With `immutable` it will not revalidate even on reload, so that
+visitor stays on a completely unstyled page until the max-age expires. This
+happened in production on 2026-12-01. Without `immutable`, a reload recovers.
+
+If a deploy ever does leave someone stranded, touching `assets/css/styles.css`
+and re-running `node build.mjs` rotates the hash, which hands them a URL they
+cannot have cached.
+
 ### Deploying on push
 
 Connect the Worker to this repo once: in the Cloudflare dashboard open the
@@ -115,6 +130,23 @@ curl -sI https://www.gworxconsulting.com/assets/img/gworx-logo.png | grep -i cac
 
 HTML should return `max-age=0, must-revalidate`; images should return
 `max-age=31536000, immutable`.
+
+**Always confirm the stylesheet itself serves**, not just that the HTML
+updated. The HTML flips to the new filename slightly before the asset is
+reachable, so a check that stops the moment the HTML changes reports a failure
+that is really the deploy still running. Poll until the asset answers:
+
+```bash
+for i in $(seq 1 30); do
+  ref=$(curl -s https://www.gworxconsulting.com/ | grep -oE 'assets/css/styles\.[0-9a-f]{10}\.css' | head -1)
+  ct=$(curl -sI "https://www.gworxconsulting.com/$ref" | awk 'tolower($1)=="content-type:"{print $2}' | tr -d '\r')
+  [ "$ct" = "text/css" ] && { echo "OK: $ref"; break; }
+  echo "waiting ($ref -> ${ct:-no response})"; sleep 20
+done
+```
+
+`text/html` means the asset is not there; if it never resolves, the deploy
+genuinely failed and the page renders unstyled.
 
 ### Custom domain
 
