@@ -300,6 +300,7 @@ a { color: inherit; }
 .section { padding: var(--section-y) var(--gutter); }
 .section--muted { background: var(--bg-muted); }
 .section--dark { background: var(--bg-dark); color: var(--text-on-dark); }
+.section--slate { background: var(--surface-slate); color: var(--text-on-dark); }
 
 .section__intro { margin-bottom: clamp(2rem, 4vw, 3rem); }
 .section__intro--center { text-align: center; }
@@ -860,7 +861,8 @@ a { color: inherit; }
   font-weight: 700;
   line-height: 1.22;
 }
-.cta__lede { max-width: 52ch; color: var(--text-on-dark-muted); }
+/* navy/200, not on-dark-muted: the latter is only 4.0:1 on the slate. */
+.cta__lede { max-width: 52ch; color: var(--navy-200); }
 .cta .btn { margin-top: 16px; }
 
 /* ---------- Footer ---------- */
@@ -869,9 +871,6 @@ a { color: inherit; }
   padding: clamp(2.5rem, 5vw, 4rem) var(--gutter) 2rem;
   background: var(--bg-dark);
   color: var(--navy-200);
-  /* The CTA section above is the same navy, so without a rule the two run
-     together as one block and the footer stops reading as its own region. */
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 .site-footer__inner {
   display: grid;
