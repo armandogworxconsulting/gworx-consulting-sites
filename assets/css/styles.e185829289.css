@@ -627,12 +627,20 @@ a { color: inherit; }
 
 .flip-card { position: relative; }
 
+/* Both faces share one grid cell, so a minimum on the wrapper sets the
+   card height and each face stretches to fill it. */
+.flip-card__inner { min-height: 232px; }
+
 .flip-card__face {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;   /* 232px leaves slack, so centre rather than top-align */
   padding: 28px 24px 44px;
   background: var(--navy-800);
   color: var(--text-on-dark);
 }
-.flip-card__icon { width: 28px; height: 28px; }
+/* Stretch is the flex default and would blow the icon up to the card width. */
+.flip-card__icon { align-self: flex-start; width: 28px; height: 28px; }
 .flip-card__title {
   margin-top: 18px;
   font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
