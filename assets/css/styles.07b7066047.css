@@ -867,8 +867,11 @@ a { color: inherit; }
 
 .site-footer {
   padding: clamp(2.5rem, 5vw, 4rem) var(--gutter) 2rem;
-  background: var(--surface-slate);
+  background: var(--bg-dark);
   color: var(--navy-200);
+  /* The CTA section above is the same navy, so without a rule the two run
+     together as one block and the footer stops reading as its own region. */
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 .site-footer__inner {
   display: grid;
