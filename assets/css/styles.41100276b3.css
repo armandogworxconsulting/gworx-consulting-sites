@@ -2,6 +2,7 @@
    G-WORX Consulting — one-page site
    Design tokens extracted from Figma "G-WORX 2026" (node 107:2).
    Mobile-first; breakpoints at 640 / 900 / 1100px.
+   Served under a content-hashed filename; see build.mjs and _headers.
    ========================================================================= */
 
 :root {

@@ -15,14 +15,21 @@
 /assets/icons/*
   Cache-Control: public, max-age=31536000, immutable
 
-# CSS and JS ARE content-hashed by build.mjs, so a change produces a new
-# filename that nobody can have cached. That makes a year safe here: edits
-# take effect on the next page load rather than waiting for an expiry.
+# CSS and JS are content-hashed by build.mjs, so a change produces a new
+# filename nobody can have cached and a long max-age is safe.
+#
+# NOT "immutable", deliberately. Cloudflare applies these rules by path, to
+# 404 responses as well as 200s. If a browser asks for a hashed asset in the
+# gap between the HTML going live and the asset propagating, it gets the 404
+# page as text/html and caches THAT. With "immutable" the browser will not
+# revalidate even on reload, so the page stays unstyled for that visitor
+# until the max-age expires. Without it, a reload recovers. This happened in
+# production on 2026-12-01.
 /assets/css/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=31536000
 
 /assets/js/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=31536000
 
 # HTML always revalidates so a deploy is visible immediately.
 /*.html
