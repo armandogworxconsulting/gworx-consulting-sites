@@ -198,7 +198,7 @@ hint is styled to appear *only* in that fallback.
 
 ## Hero video
 
-The hero embeds YouTube video `DfGLLdW6ksg` via `youtube-nocookie.com`.
+The hero embeds YouTube video `xJ1mCHHocIY` via `youtube-nocookie.com`.
 
 **`loading="lazy"` was deliberately removed from the iframe.** With it, the
 player never requested anything on a 375px viewport even though the frame was
