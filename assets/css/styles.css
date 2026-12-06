@@ -694,6 +694,15 @@ a { color: inherit; }
 .js .flip-card__face--back { transform: rotateY(180deg); }
 .js .flip-card.is-flipped .flip-card__inner { transform: rotateY(180deg); }
 
+/* Below 768px the grid collapses to one full-width column, so the card has
+   room the desktop three-up layout does not. Icon and title scale 1.3x
+   there; every term of the title clamp is multiplied, so the fluid curve
+   keeps its shape rather than flattening to a fixed size. */
+@media (max-width: 767px) {
+  .flip-card__icon { width: 36px; height: 36px; }
+  .flip-card__title { font-size: clamp(1.38125rem, 1.3rem + 0.52vw, 1.625rem); }
+}
+
 /* ---------- Client testimonial ---------- */
 
 .quote-band { background: var(--surface-quote); }
