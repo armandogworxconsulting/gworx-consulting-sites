@@ -367,9 +367,21 @@ a { color: inherit; }
   max-width: 900px;
   margin-top: clamp(2rem, 4vw, 2.5rem);
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--navy-800);
+}
+
+/* Below 768px the video runs edge to edge. .hero__inner is a centring grid,
+   so the item is stretched to the column first and then pulled out over the
+   hero's own gutter; negative margins rather than 100vw, which would be a
+   scrollbar's width too wide wherever one is laid out over the page. */
+@media (max-width: 767px) {
+  .media {
+    justify-self: stretch;
+    width: auto;
+    max-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+  }
 }
 .media iframe {
   position: absolute;
