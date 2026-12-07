@@ -75,13 +75,26 @@
     scope.className = "pkg-card__scope";
     scope.textContent = head.querySelector(".pkg__scope").textContent;
 
+    /* The children are cloned rather than read as text, so the smaller
+       "/mo" suffix survives into the card instead of flattening into the
+       price. */
     var price = document.createElement("p");
     price.className = "pkg-card__price";
-    price.textContent = head.querySelector(".pkg__price").textContent;
+    Array.prototype.forEach.call(head.querySelector(".pkg__price").childNodes, function (node) {
+      price.appendChild(node.cloneNode(true));
+    });
 
     top.appendChild(name);
     top.appendChild(scope);
     top.appendChild(price);
+
+    var termsSrc = head.querySelector(".pkg__terms");
+    if (termsSrc) {
+      var terms = document.createElement("p");
+      terms.className = "pkg-card__terms";
+      terms.textContent = termsSrc.textContent;
+      top.appendChild(terms);
+    }
 
     /* Clone the real CTA so href, target, rel and its screen-reader text
        all carry over, and only one of the two copies is ever visible. */
@@ -90,6 +103,14 @@
       var copy = cta.cloneNode(true);
       copy.classList.add("btn--block");
       top.appendChild(copy);
+    }
+
+    var assureSrc = head.querySelector(".pkg__assure");
+    if (assureSrc) {
+      var assure = document.createElement("p");
+      assure.className = "pkg-card__assure";
+      assure.textContent = assureSrc.textContent;
+      top.appendChild(assure);
     }
     card.appendChild(top);
 

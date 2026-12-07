@@ -340,6 +340,12 @@ a { color: inherit; }
   background: var(--surface-slate);
   color: var(--text-on-dark);
 }
+/* The gap under the video is this padding plus the next section's
+   padding-top. Every term of both clamps is multiplied by 0.7, so the gap
+   is 30% smaller at every width rather than only where a clamp is flat.
+   The hero's padding-top is left alone. */
+.hero { padding-bottom: clamp(1.75rem, 4.2vw, 3.5rem); }
+#what-we-do { padding-top: clamp(2.1rem, 4.9vw, 3.5rem); }
 .hero__inner { display: grid; justify-items: center; text-align: center; }
 
 .hero__title {
@@ -443,14 +449,22 @@ a { color: inherit; }
 .pricing__pkg {
   padding: 24px 20px;
   font-weight: 400;
+  /* The table sets text-align: left for the service rows; the package
+     headers override it so name, price and terms centre in their column. */
+  text-align: center;
   vertical-align: top;
   background: var(--bg);
   border-left: 1px solid var(--border);
   border-right: 1px solid var(--border);
 }
 .pkg__name { display: block; font-size: 18px; font-weight: 700; line-height: 26px; }
-.pkg__scope { display: block; margin-top: 6px; font-size: 13px; color: var(--text-2); }
-.pkg__price { display: block; margin-top: 6px; font-size: 20px; font-weight: 700; line-height: 28px; }
+.pkg__scope { display: block; margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.pkg__price { display: block; margin-top: 14px; font-size: clamp(32px, 3vw, 44px); font-weight: 700; line-height: 1.05; }
+/* em-based, so the suffix tracks the price wherever the class is reused:
+   the table header, and the mobile card the script clones it into. */
+.pkg__per { font-size: 0.4em; font-weight: 500; color: var(--text-2); }
+.pkg__terms { display: block; margin-top: 8px; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.pkg__assure { display: block; margin-top: 10px; font-size: 12px; line-height: 1.4; text-align: center; color: var(--text-2); }
 .pricing__pkg .btn { margin-top: 20px; width: 100%; }
 
 .pricing__pkg--featured {
@@ -459,8 +473,13 @@ a { color: inherit; }
   border: 2px solid var(--accent);
   border-bottom: 0;
 }
-.pricing__pkg--featured .pkg__scope { color: var(--navy-300); }
+.pricing__pkg--featured .pkg__scope,
+.pricing__pkg--featured .pkg__per,
+.pricing__pkg--featured .pkg__terms,
+.pricing__pkg--featured .pkg__assure { color: var(--navy-300); }
 .pricing__pkg--featured .pkg__price { color: var(--accent); }
+/* The tfoot repeat of the CTA sits on the same featured cell. */
+.pricing__cell--featured .pkg__assure { color: var(--navy-300); }
 
 .pricing__table tbody td {
   padding: 18px 12px;
@@ -492,6 +511,21 @@ a { color: inherit; }
 }
 .pricing__table tfoot .pricing__corner { border: 0; }
 
+/* Sits under both package columns, so it is a colspan cell rather than a
+   third element the mobile card view would have to know about. */
+.pricing__table tfoot td.pricing__faqrow {
+  padding: 14px 20px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  background: var(--bg-muted);
+  border: 0;
+}
+
+/* Below 768px the table is replaced by cards, so the same prompt is
+   repeated as a plain line; hidden wherever the table is the live view. */
+.pricing__faqbar { display: none; }
+
 /* The highlighted column keeps its dark surface in every row group. */
 .pricing__table td.pricing__cell--featured,
 .pricing__table th.pricing__pkg--featured {
@@ -507,26 +541,9 @@ a { color: inherit; }
   vertical-align: super;
 }
 
-.support { padding: 24px var(--gutter); border-top: 1px solid var(--border); }
-.support__lede { margin-bottom: 16px; }
-.support__list { display: grid; gap: 12px; }
-.support__list li {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  gap: 12px;
-  align-items: start;
-  font-size: 14px;
-  line-height: 22px;
-}
-.support__list li::before {
-  content: "";
-  width: 24px; height: 24px;
-  border-radius: 50%;
-  background: var(--accent) radial-gradient(circle, var(--navy-900) 2.5px, transparent 2.5px);
-}
-
 .pricing__footnote {
-  padding: 0 var(--gutter) 24px;
+  margin-top: 24px;
+  padding: 0 var(--gutter);
   font-size: 12px;
   line-height: 16px;
   color: var(--text-2);
@@ -541,6 +558,15 @@ a { color: inherit; }
 
 @media (max-width: 767px) {
   .pricing.has-cards > .pricing__scroller { display: none; }
+  .pricing.has-cards > .pricing__faqbar {
+    display: block;
+    margin-top: 20px;
+    padding: 14px var(--gutter);
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.4;
+    background: var(--bg-muted);
+  }
   .pricing.has-cards > .pkg-cards {
     display: grid;
     gap: 20px;
@@ -556,16 +582,20 @@ a { color: inherit; }
 }
 .pkg-card--featured { border: 2px solid var(--accent); }
 
-.pkg-card__head { padding: 24px 20px; }
+.pkg-card__head { padding: 24px 20px; text-align: center; }
 .pkg-card--featured .pkg-card__head { background: var(--navy-800); }
 
 .pkg-card__name { font-size: 20px; font-weight: 700; line-height: 26px; }
 .pkg-card__scope { margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--text-2); }
-.pkg-card__price { margin-top: 6px; font-size: 22px; font-weight: 700; line-height: 30px; }
+.pkg-card__price { margin-top: 14px; font-size: 40px; font-weight: 700; line-height: 1.05; }
+.pkg-card__terms { margin-top: 8px; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.pkg-card__assure { margin-top: 10px; font-size: 12px; line-height: 1.4; text-align: center; color: var(--text-2); }
 .pkg-card__head .btn { margin-top: 20px; }
 
 .pkg-card--featured .pkg-card__name { color: var(--text-on-dark); }
-.pkg-card--featured .pkg-card__scope { color: var(--navy-300); }
+.pkg-card--featured .pkg-card__scope,
+.pkg-card--featured .pkg-card__terms,
+.pkg-card--featured .pkg-card__assure { color: var(--navy-300); }
 .pkg-card--featured .pkg-card__price { color: var(--accent); }
 
 /* The accordion sits on white in both cards, including under the dark head. */
