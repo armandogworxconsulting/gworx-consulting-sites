@@ -359,7 +359,7 @@ a { color: inherit; }
   letter-spacing: -1.5px;
 }
 .hero__lede {
-  margin-top: 16px;
+  margin-top: clamp(1.5rem, 3vw, 2rem);
   max-width: 48ch;
   font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
   line-height: 1.55;
