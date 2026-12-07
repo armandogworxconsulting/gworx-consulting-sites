@@ -37,7 +37,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap"></noscript>
-<link rel="stylesheet" href="assets/css/styles.a3e03738ad.css">
+<link rel="stylesheet" href="assets/css/styles.5a5b791436.css">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -76,12 +76,28 @@
     <div class="shell hero__inner">
       <h1 class="hero__title" id="hero-title">Websites and Online Visibility</h1>
       <div class="media">
-        <iframe
-          src="https://www.youtube-nocookie.com/embed/xJ1mCHHocIY?rel=0&amp;cc_load_policy=1"
-          title="G-WORX Digital Marketing Services"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen></iframe>
+        <!-- Revealed by main.js only once the player answers, so it is never
+             a control that does nothing. Before the player in source order:
+             it is the primary action here, and an embed is many tab stops
+             to pass before reaching it. -->
+        <button type="button" class="media__overlay" id="hero-video-watch" hidden
+                aria-label="Watch the video with sound from the beginning">
+          <span class="media__play" aria-hidden="true"></span>
+          <span class="media__overlay-label">Watch with sound</span>
+        </button>
+        <!-- main.js builds the player here. Nothing is requested from
+             YouTube until it does, so the hero costs one embed, not two.
+             If the API never arrives, the script drops a plain embed into
+             the same slot. -->
+        <div id="hero-video" class="media__slot"></div>
+        <noscript>
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/xJ1mCHHocIY?rel=0&amp;cc_load_policy=1&amp;cc_lang_pref=en&amp;playsinline=1"
+            title="G-WORX Digital Marketing Services"
+            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen></iframe>
+        </noscript>
       </div>
 
       <p class="hero__lede">For small and mid-size construction, energy and utility businesses who want to build their online presence.</p>
@@ -440,7 +456,7 @@
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
 </button>
 
-<script src="assets/js/main.e9cc994e47.js" defer></script>
+<script src="assets/js/main.3e059a1fe5.js" defer></script>
 
 <script type="application/ld+json">
 {

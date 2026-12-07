@@ -234,3 +234,151 @@
     });
   });
 })();
+
+/* ---- Hero video: muted looping preview, click to watch with sound ----
+
+   The player is built here rather than written into the HTML, because the
+   muted preview, the restart-with-sound click and the reduced-motion
+   opt-out all need the IFrame API, and attaching the API to an existing
+   youtube-nocookie iframe does not yield a working player object.
+
+   Nothing is requested from YouTube until this runs, so the hero costs one
+   embed. Without JavaScript the <noscript> embed in the markup takes over;
+   if the API itself fails to arrive, fallbackEmbed() puts the same plain
+   embed in the slot, so the hero is never an empty box. */
+(function () {
+  "use strict";
+
+  var VIDEO_ID = "xJ1mCHHocIY";
+  var TITLE = "G-WORX Digital Marketing Services";
+  var EMBED = "https://www.youtube-nocookie.com/embed/";
+
+  var slot = document.getElementById("hero-video");
+  var button = document.getElementById("hero-video-watch");
+  if (!slot || !button) { return; }
+
+  var player = null;
+  var settled = false;
+  var watching = false;
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Looping is done here on ENDED rather than with loop=1 + playlist,
+     because the player's own loop cannot be turned off reliably once the
+     viewer is watching with sound — and that is exactly when it has to
+     stop. One flag governs both. */
+  function onStateChange(event) {
+    if (watching) { return; }
+    if (event.data === window.YT.PlayerState.ENDED) {
+      player.seekTo(0, true);
+      player.playVideo();
+    }
+  }
+
+  function onReady() {
+    /* The API writes the iframe, so the accessible name is set here. */
+    var frame = player.getIframe();
+    if (frame) {
+      frame.setAttribute("title", TITLE);
+      /* The overlay covers the player's controls, so they must not be tab
+         stops behind it; start() hands the player back. */
+      frame.setAttribute("tabindex", "-1");
+    }
+
+    /* Revealed only now: before the player answers, the overlay would be
+       a control that does nothing. */
+    button.hidden = false;
+
+    if (reduceMotion) { return; }
+
+    /* Muted autoplay is the only kind a browser allows unprompted. One
+       that refuses anyway just leaves the poster frame up, which costs
+       nothing — the overlay is the way in either way. */
+    player.mute();
+    player.playVideo();
+  }
+
+  function start() {
+    if (!player || typeof player.playVideo !== "function") { return; }
+
+    watching = true;
+    button.hidden = true;
+
+    var frame = player.getIframe();
+    if (frame) {
+      frame.removeAttribute("tabindex");
+      frame.focus();
+    }
+
+    player.seekTo(0, true);
+    player.unMute();
+    player.setVolume(100);
+    player.playVideo();
+
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "video_play_with_sound", {
+        video_id: VIDEO_ID,
+        video_title: "Digital Marketing Services"
+      });
+    }
+  }
+
+  button.addEventListener("click", start);
+
+  function createPlayer() {
+    if (settled) { return; }
+    settled = true;
+
+    player = new window.YT.Player(slot, {
+      host: "https://www.youtube-nocookie.com",
+      videoId: VIDEO_ID,
+      playerVars: {
+        autoplay: reduceMotion ? 0 : 1,
+        mute: 1,
+        controls: 1,
+        playsinline: 1,
+        rel: 0,
+        cc_load_policy: 1,
+        cc_lang_pref: "en"
+      },
+      events: { onReady: onReady, onStateChange: onStateChange }
+    });
+  }
+
+  /* The API is blocked or slow: show a plain embed instead of a hole. */
+  function fallbackEmbed() {
+    if (settled || !slot.parentNode) { return; }
+    settled = true;
+
+    var frame = document.createElement("iframe");
+    frame.src = EMBED + VIDEO_ID + "?rel=0&cc_load_policy=1&cc_lang_pref=en&playsinline=1";
+    frame.title = TITLE;
+    frame.allow = "accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.allowFullscreen = true;
+    slot.parentNode.replaceChild(frame, slot);
+  }
+
+  /* The API calls one global hook, so anything already waiting on it is
+     chained rather than overwritten. */
+  function loadApi() {
+    if (window.YT && window.YT.Player) { createPlayer(); return; }
+
+    var queued = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      if (typeof queued === "function") { queued(); }
+      createPlayer();
+    };
+
+    var script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    script.async = true;
+    script.onerror = fallbackEmbed;
+    document.head.appendChild(script);
+
+    window.setTimeout(fallbackEmbed, 6000);
+  }
+
+  /* After load, so the API never competes with the hero's own paint. */
+  if (document.readyState === "complete") { loadApi(); }
+  else { window.addEventListener("load", loadApi); }
+})();

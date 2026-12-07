@@ -389,6 +389,65 @@ a { color: inherit; }
     margin-inline: calc(var(--gutter) * -1);
   }
 }
+/* Placeholder the API replaces with its iframe; sized like one so the
+   frame never collapses or jumps while the player is being built. */
+.media__slot { position: absolute; inset: 0; }
+
+/* Click-to-watch overlay over the muted preview. Translucent, so the
+   moving video reads through it. */
+.media__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 16px);
+  padding: 0;
+  background: rgba(20, 26, 36, 0.38);
+  border: 0;
+  cursor: pointer;
+  color: #fff;
+  font: 600 clamp(1rem, 0.92rem + 0.4vw, 1.25rem)/1.3 var(--font);
+  /* The backdrop is moving video, so the label cannot rely on the wash
+     alone for contrast. */
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  transition: background-color 150ms ease;
+}
+.media__overlay:hover { background: rgba(20, 26, 36, 0.22); }
+.media__overlay:focus-visible {
+  background: rgba(20, 26, 36, 0.22);
+  outline: 3px solid var(--accent);
+  outline-offset: -4px;
+}
+.media__overlay[hidden] { display: none; }
+
+.media__play {
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 9vw, 72px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+/* A drawn triangle rather than a glyph: U+25B6 picks up emoji presentation
+   on some platforms and will not centre reliably. */
+.media__play::before {
+  content: "";
+  width: 0;
+  height: 0;
+  margin-left: 15%;
+  border-left: 0.3em solid var(--navy-900);
+  border-top: 0.19em solid transparent;
+  border-bottom: 0.19em solid transparent;
+  font-size: clamp(56px, 9vw, 72px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .media__overlay { transition: none; }
+}
+
 .media iframe {
   position: absolute;
   inset: 0;
